@@ -20,7 +20,8 @@ self.addEventListener('fetch', event => {
 
   if (request.mode === 'navigate') {
     event.respondWith(fetch(request).then(response => {
-      if (response.ok) caches.open(CACHE_NAME).then(cache => cache.put('./', response.clone()));
+      const copy = response.clone();
+      if (response.ok) caches.open(CACHE_NAME).then(cache => cache.put('./', copy));
       return response;
     }).catch(() => caches.match('./')));
     return;
@@ -28,7 +29,8 @@ self.addEventListener('fetch', event => {
 
   if (url.pathname.includes('/assets/') || url.pathname.includes('/icons/')) {
     event.respondWith(caches.match(request).then(cached => cached || fetch(request).then(response => {
-      if (response.ok) caches.open(CACHE_NAME).then(cache => cache.put(request, response.clone()));
+      const copy = response.clone();
+      if (response.ok) caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
       return response;
     })));
   }
